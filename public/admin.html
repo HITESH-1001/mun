@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MUN Admin Panel</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 0;
+      background: #0a0a0a;
+      color: #fff;
+    }
+
+    .hidden { display: none; }
+
+    .login-box {
+      max-width: 400px;
+      margin: 100px auto;
+      background: #1a1a1a;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+      text-align: center;
+      border: 1px solid #333;
+    }
+
+    .login-box h2 {
+      color: gold;
+      margin-bottom: 20px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: 1px solid #444;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 14px;
+      background: #222;
+      color: #fff;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      background: gold;
+      color: #111;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .login-box button:hover {
+      background: #ffed4e;
+    }
+
+    #adminContent {
+      padding: 20px;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1a1a1a;
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border: 1px solid #333;
+    }
+
+    .admin-header h1 {
+      margin: 0;
+      color: rgb(255, 255, 255);
+    }
+
+    .admin-header button {
+      padding: 10px 20px;
+      margin-left: 10px;
+      background: gold;
+      color: #111;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .admin-header button:hover {
+      background: #ffed4e;
+    }
+
+    .stats {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      text-align: center;
+      border: 1px solid #333;
+    }
+
+    .stat-card h3 {
+      margin: 0;
+      font-size: 36px;
+      color: rgb(255, 255, 255);
+    }
+
+    .stat-card p {
+      margin: 10px 0 0 0;
+      color: #aaa;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 12px 24px;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .tab-btn.active {
+      background: gold;
+      color: #111;
+      border-color: gold;
+    }
+
+    .tab-content {
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      border: 1px solid #333;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #333;
+      text-align: left;
+    }
+
+    th {
+      cursor: pointer;
+      background: #111;
+      color: rgb(166, 167, 160);
+      font-weight: bold;
+    }
+
+    th:hover {
+      background: #222;
+    }
+
+    td {
+      background: #1a1a1a;
+      color: #ddd;
+    }
+
+    tr:hover td {
+      background: #222;
+    }
+
+    .allocated-badge {
+      background: green;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .pending-badge {
+      background: orange;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .preferences-text {
+      font-size: 11px;
+      color: #666;
+      line-height: 1.4;
+    }
+
+    h2 {
+      color: gold;
+      border-bottom: 2px solid gold;
+      padding-bottom: 10px;
+      margin-top: 30px;
+    }
+
+    .committee-section {
+      margin-bottom: 40px;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login-box" id="loginBox">
+  <h2>🔐 Admin Login</h2>
+  <input type="password" id="password" placeholder="Enter Admin Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- ADMIN CONTENT -->
+<div id="adminContent" class="hidden">
+
+  <div class="admin-header">
+    <h1>🎓 MUN Admin Panel - Delegate Allocations</h1>
+    <div>
+      <button onclick="refreshData()">🔄 Refresh</button>
+      <button onclick="exportData()">📊 Export</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <h3 id="totalDelegates">0</h3>
+      <p>Total Delegates</p>
+    </div>
+    <div class="stat-card">
+      <h3 id="totalAllocated">0</h3>
+      <p>Allocated</p>
+    </div>
+    <div class="stat-card">
+      <h3 id="totalPending">0</h3>
+      <p>Pending</p>
+    </div>
+  </div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('allDelegates', event)">All Delegates</button>
+  <button class="tab-btn" onclick="showTab('allocations', event)">Allocated Delegates</button>
+  <button class="tab-btn" onclick="showTab('dashboard', event)">Full Dashboard</button>
+  <button class="tab-btn" onclick="showTab('payments', event)">Payment Details</button>
+  <button class="tab-btn" onclick="showTab('verifiedPayments', event)">Verified Payments</button>
+  <button class="tab-btn" onclick="showTab('searchDelegates', event)">Search Delegates</button>
+
+</div>
+<!-- Search Delegates Tab -->
+<div id="searchDelegates" class="tab-content hidden">
+  <h2>🔍 Search Delegates</h2>
+  
+  <input type="text" id="delegateSearchTab" placeholder="Search by name, email, phone, college, reference ID, or payment status..." style="
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    border: 1px solid #333;
+    background: #222;
+    color: #fff;
+    box-sizing: border-box;
+    font-size: 14px;
+  " oninput="filterDelegatesTab()">
+
+  <table id="searchDelegatesTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>College</th>
+        <th>MUNs</th>
+        
+        <th>Status</th>
+        <th>Allocated To</th>
+        <th>Reference ID</th>
+        <th>Payment Status</th>
+      </tr>
+    </thead>
+    <tbody id="searchDelegatesBody"></tbody>
+  </table>
+</div>
+
+
+  <!-- All Delegates Tab -->
+  <div id="allDelegates" class="tab-content">
+    <table id="delegatesTable">
+      <thead>
+        <tr>
+          <th onclick="sortTable(0)">Name</th>
+          <th onclick="sortTable(1)">Email</th>
+          <th onclick="sortTable(2)">Phone</th>
+          <th onclick="sortTable(3)">College</th>
+          <th onclick="sortTable(4)">MUNs</th>
+          <th>Preferences</th>
+          <th>Status</th>
+          <th>Allocated To</th>
+        </tr>
+      </thead>
+      <tbody id="delegatesBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Allocations Tab -->
+  <div id="allocations" class="tab-content hidden">
+    <div id="allocationsPanel"></div>
+  </div>
+
+  <!-- Dashboard Tab -->
+  <div id="dashboard" class="tab-content hidden">
+    <div id="dashboardPanel"></div>
+  </div>
+
+</div>
+<!-- Payment Details Tab -->
+<div id="payments" class="tab-content hidden">
+  <table id="paymentsTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Reference ID</th>
+        <th>UTR</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="paymentsBody"></tbody>
+  </table>
+</div>
+
+<!-- Verified Payments Tab -->
+<div id="verifiedPayments" class="tab-content hidden">
+  <table id="verifiedPaymentsTable">
+<thead>
+  <tr>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Reference ID</th>
+    <th>UTR</th>
+    <th>Phone</th>
+    <th>Verified On</th>
+    <th>Action</th>
+  </tr>
+</thead>
+    <tbody id="verifiedPaymentsBody"></tbody>
+  </table>
+</div>
+
+<script>
+// Payments array (all payments stay here)
+let payments = []; 
+
+// Load payments from registrations.json
+async function loadPayments() {
+  try {
+    const res = await fetch("/registrations.json");
+    const data = await res.json();
+
+    payments = [];
+
+    data.forEach(reg => {
+      if (reg.payment) {
+        const paymentEntry = {
+  name: reg.name,
+  email: reg.email,
+  referenceId: reg.referenceId, // remove || "N/A"
+  utr: reg.payment.utr || "",
+  phone: reg.phone || "N/A",
+  status: reg.payment.status || "PENDING",
+  paidAt: reg.payment.paidAt || null,
+  verified: reg.payment.verified || false,
+  verifiedAt: reg.payment.verifiedAt || null
+};
+
+        payments.push(paymentEntry);
+      }
+    });
+
+    renderPayments();
+    renderVerifiedPayments();
+
+  } catch (err) {
+    console.error("Failed to load payments:", err);
+    document.getElementById("paymentsBody").innerHTML = `<tr><td colspan="7" style="color:red">Failed to load payments</td></tr>`;
+  }
+}
+
+// Render all payments (pending + verified)
+function renderPayments() {
+  const tbody = document.getElementById("paymentsBody");
+  tbody.innerHTML = "";
+  if (payments.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:#aaa;text-align:center">No payments yet</td></tr>`;
+    return;
+  }
+
+  payments.forEach((p, i) => {
+    const status = p.verified ? "VERIFIED" : p.status || "PENDING";
+    const btn = p.verified ? "" : `<button onclick="verifyPayment(${i})">✅ Verify</button>`;
+    tbody.innerHTML += `<tr>
+      <td>${p.name}</td>
+      <td>${p.email}</td>
+      <td>${p.referenceId}</td>
+      <td>${p.utr || '-'}</td>
+      <td>${p.phone}</td>
+      <td>${status}</td>
+      <td>${btn}</td>
+    </tr>`;
+  });
+}
+
+// Render Verified Payments tab
+function renderVerifiedPayments() {
+  const tbody = document.getElementById("verifiedPaymentsBody");
+  tbody.innerHTML = "";
+
+  const verifiedList = payments.filter(p => p.verified);
+
+  if (verifiedList.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:#aaa;text-align:center">No verified payments yet</td></tr>`;
+    return;
+  }
+
+  verifiedList.forEach((p, i) => {
+    // Find delegate allocation
+    const delegate = delegates.find(d => d.email === p.email);
+    const allocation = delegate && delegate.allocation ? delegate.allocation : null;
+
+    // Create the Send Confirmation button only if allocation exists
+    const allocationBtn = allocation
+      ? `<button onclick="sendConfirmationEmail('${p.email}', this)">📧 Send Confirmation</button>`
+      : "";
+
+    tbody.innerHTML += `<tr>
+  <td>${p.name}</td>
+  <td>${p.email}</td>
+  <td>${p.referenceId}</td>
+  <td>${p.utr}</td>
+  <td>${p.phone}</td>
+  <td>${p.verifiedAt ? new Date(p.verifiedAt).toLocaleString() : new Date().toLocaleString()}</td>
+  <td>${allocationBtn}</td>
+</tr>`;
+
+  });
+}
+function sendConfirmationEmail(email, btn) {
+  const delegate = delegates.find(d => d.email === email);
+  if (!delegate || !delegate.allocation) {
+    alert("❌ Allocation not found for this delegate!");
+    return;
+  }
+
+  const allocation = delegate.allocation;
+  const payment = payments.find(p => p.email === email);
+  const referenceId = payment ? payment.referenceId : "N/A";
+
+  fetch("/send-confirmation-email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: delegate.name,
+      email: delegate.email,
+      referenceId: referenceId,
+      committee: allocation.committee,
+      country: allocation.country
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      alert(`✅ Confirmation email sent to ${delegate.email}`);
+      // Disable the button after sending
+      if(btn) btn.disabled = true;
+      if(btn) btn.textContent = "✅ Sent";
+    } else {
+      alert(`❌ Failed to send email: ${data.error}`);
+    }
+  })
+  .catch(err => {
+    console.error(err);
+    alert(`❌ Error sending email: ${err.message}`);
+  });
+}
+
+
+// Manual verification function with UTR validation
+function verifyPayment(index) {
+  const payment = payments[index];
+  if (payment.verified) return;
+
+  const utr = payment.utr.trim().toUpperCase();
+  if (!/^[A-Z0-9]{12}$/.test(utr)) {
+    alert("❌ Invalid UTR! Must be 12-character alphanumeric.");
+    return;
+  }
+
+  fetch("/payments/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ referenceId: payment.referenceId })
+  })
+  .then(res => {
+    if (!res.ok) return res.json().then(d => { throw new Error(d.error || "Server failed"); });
+    return res.json();
+  })
+  .then(data => {
+    if (data.success) {
+      // Update local array
+      payment.verified = true;
+      payment.verifiedAt = new Date().toISOString();
+
+      // Re-render payments immediately
+      renderPayments();
+      renderVerifiedPayments();
+
+      // ✅ No alert shown
+    } else {
+      alert("❌ Verification failed on server");
+    }
+  })
+  .catch(err => {
+    console.error("Server update failed:", err);
+    alert("❌ Error verifying payment on server: " + err.message);
+  });
+}
+
+
+
+
+
+
+
+
+
+// Refresh payments after login or every few seconds
+async function refreshPayments() {
+  await loadPayments();
+}
+
+// Initial load
+setTimeout(loadPayments, 1000);
+setInterval(()=>{ if(cachedPassword) loadPayments(); }, 10000);
+</script>
+
+
+<script>
+let cachedPassword = "";
+let sortDir = true;
+let delegates = [];
+let allocations = {};
+
+const committees = ["UNSC", "DISEC", "IP", "UNHRC"];
+const countries = [
+  "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
+  "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia",
+  "Bosnia", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon", "Canada",
+  "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus",
+  "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Eritrea", "Estonia",
+  "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana",
+  "Greece", "Grenada", "Guatemala", "Guinea", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India",
+  "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan"
+];
+
+// Initialize allocations
+function initAllocations() {
+  allocations = {};
+  committees.forEach(committee => {
+    allocations[committee] = {};
+    countries.forEach(country => {
+      allocations[committee][country] = null;
+    });
+  });
+}
+
+// Login function
+async function login() {
+  const password = document.getElementById("password").value;
+
+  if (!password || password.length < 3) {
+    alert("Please enter a valid password");
+    return;
+  }
+
+  try {
+    const res = await fetch("/admin/data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password })
+    });
+
+    if (!res.ok) throw new Error("Invalid password");
+
+    const data = await res.json();
+
+    // Show admin content only on successful login
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("adminContent").classList.remove("hidden");
+
+    cachedPassword = password;
+    delegates = [];
+    initAllocations();
+
+    data.forEach((registration, index) => {
+      const delegate = {
+        id: Date.now() + index,
+        name: registration.name,
+        email: registration.email,
+        phone: registration.phone,
+        college: registration.college,
+        muns: parseInt(registration.muns) || 0,
+        preferences: registration.allocation || [],
+        allocation: null,
+        timestamp: registration.time || new Date().toISOString()
+      };
+      delegates.push(delegate);
+    });
+
+    delegates.sort((a, b) => b.muns - a.muns);
+    delegates.forEach(delegate => delegate.allocation = allocateDelegate(delegate));
+
+    updateStats();
+    renderAllDelegates();
+    renderAllocations();
+    renderDashboard();
+
+  } catch (error) {
+    alert("❌ Login failed: " + error.message);
+    console.error("Login error:", error);
+  }
+}
+
+// Load data from JSON (used by refresh & auto-refresh)
+async function loadData() {
+  try {
+    const res = await fetch("/registrations.json");
+    if (!res.ok) throw new Error("Failed to load registrations.json");
+    const data = await res.json();
+
+    delegates = [];
+    initAllocations();
+    data.forEach((registration, index) => {
+      const delegate = {
+        id: Date.now() + index,
+        name: registration.name,
+        email: registration.email,
+        phone: registration.phone,
+        college: registration.college,
+        muns: parseInt(registration.muns) || 0,
+        preferences: registration.allocation || [],
+        allocation: null,
+        timestamp: registration.time || new Date().toISOString()
+      };
+      delegates.push(delegate);
+    });
+
+    delegates.sort((a, b) => b.muns - a.muns);
+    delegates.forEach(delegate => delegate.allocation = allocateDelegate(delegate));
+
+    updateStats();
+    renderAllDelegates();
+    renderAllocations();
+    renderDashboard();
+  } catch (error) {
+    console.error("Error loading data:", error);
+    document.getElementById("allDelegates").innerHTML = `<p style="color: red;">Error loading data: ${error.message}</p>`;
+  }
+}
+
+// Allocation logic
+function allocateDelegate(delegate) {
+  let allocated = null;
+  for (let pref of delegate.preferences) {
+    const { committee, countries: prefCountries } = pref;
+    for (let country of prefCountries) {
+      const current = allocations[committee][country];
+      if (!current || delegate.muns > current.muns) {
+        if (current) {
+          const displaced = delegates.find(d => d.id === current.delegateId);
+          if (displaced) displaced.allocation = null;
+        }
+        allocations[committee][country] = {
+          delegateId: delegate.id,
+          name: delegate.name,
+          muns: delegate.muns,
+          email: delegate.email,
+          phone: delegate.phone,
+          college: delegate.college
+        };
+        allocated = { committee, country };
+        break;
+      }
+    }
+    if (allocated) break;
+  }
+  return allocated;
+}
+
+// Stats, rendering, sorting, tabs, refresh, export
+function updateStats() {
+  document.getElementById("totalDelegates").textContent = delegates.length;
+  const allocated = delegates.filter(d => d.allocation).length;
+  document.getElementById("totalAllocated").textContent = allocated;
+  document.getElementById("totalPending").textContent = delegates.length - allocated;
+}
+
+function renderAllDelegates() {
+  const tbody = document.getElementById("delegatesBody");
+  tbody.innerHTML = "";
+  delegates.forEach(delegate => {
+    const status = delegate.allocation ? '<span class="allocated-badge">Allocated</span>' : '<span class="pending-badge">Pending</span>';
+    const allocation = delegate.allocation ? `${delegate.allocation.committee} - ${delegate.allocation.country}` : 'Not allocated';
+    const prefsText = delegate.preferences.map((p,i) => `${i+1}. ${p.committee}: ${p.countries.join(', ')}`).join('<br>');
+    tbody.innerHTML += `<tr>
+      <td>${delegate.name}</td>
+      <td>${delegate.email}</td>
+      <td>${delegate.phone}</td>
+      <td>${delegate.college}</td>
+      <td><strong>${delegate.muns}</strong></td>
+      <td class="preferences-text">${prefsText}</td>
+      <td>${status}</td>
+      <td><strong>${allocation}</strong></td>
+    </tr>`;
+  });
+}
+
+function renderAllocations() {
+  const panel = document.getElementById("allocationsPanel");
+  let html = "";
+  committees.forEach(c => {
+    html += `<div class="committee-section"><h2>${c}</h2><table><thead><tr>
+      <th>Country</th><th>Delegate</th><th>Email</th><th>Phone</th><th>College</th><th>MUNs</th>
+    </tr></thead><tbody>`;
+    let hasAlloc = false;
+    countries.forEach(country => {
+      const alloc = allocations[c][country];
+      if (alloc) {
+        html += `<tr>
+          <td>${country}</td><td>${alloc.name}</td><td>${alloc.email}</td><td>${alloc.phone}</td><td>${alloc.college}</td><td>${alloc.muns}</td>
+        </tr>`;
+        hasAlloc = true;
+      }
+    });
+    if (!hasAlloc) html += `<tr><td colspan="6">No allocations yet</td></tr>`;
+    html += `</tbody></table></div>`;
+  });
+  panel.innerHTML = html;
+}
+
+function renderDashboard() {
+  const panel = document.getElementById("dashboardPanel");
+  let html = "";
+  committees.forEach(c => {
+    html += `<div class="committee-section"><h2>${c}</h2><table><thead><tr>
+      <th>Country</th><th>Delegate</th><th>MUNs</th>
+    </tr></thead><tbody>`;
+    countries.forEach(country => {
+      const alloc = allocations[c][country];
+      html += `<tr>
+        <td>${country}</td><td>${alloc ? alloc.name : '-'}</td><td>${alloc ? alloc.muns : '-'}</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div>`;
+  });
+  panel.innerHTML = html;
+}
+
+function sortTable(colIndex) {
+  const table = document.getElementById("delegatesTable");
+  const rows = Array.from(table.querySelectorAll("tbody tr"));
+  sortDir = !sortDir;
+  rows.sort((a,b)=>{
+    let aVal = a.cells[colIndex].innerText;
+    let bVal = b.cells[colIndex].innerText;
+    if(colIndex===4){ aVal=parseInt(aVal)||0; bVal=parseInt(bVal)||0; return sortDir ? aVal-bVal : bVal-aVal;}
+    return sortDir ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+  });
+  const tbody = table.querySelector("tbody");
+  tbody.innerHTML = "";
+  rows.forEach(r=>tbody.appendChild(r));
+}
+
+function showTab(tabName,event){
+  document.querySelectorAll(".tab-content").forEach(tab=>tab.classList.add("hidden"));
+  document.getElementById(tabName).classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(btn=>btn.classList.remove("active"));
+  if(event) event.currentTarget.classList.add("active");
+}
+function filterDelegatesTab() {
+  const query = document.getElementById("delegateSearchTab").value.toLowerCase();
+  const tbody = document.getElementById("searchDelegatesBody");
+
+  tbody.innerHTML = "";
+
+  const filtered = delegates.filter(delegate => {
+    const name = delegate.name.toLowerCase();
+    const email = delegate.email.toLowerCase();
+    const phone = delegate.phone.toLowerCase();
+    const college = delegate.college.toLowerCase();
+    const refId = delegate.referenceId ? delegate.referenceId.toLowerCase() : "";
+    
+    // Find payment info
+    const payment = payments.find(p => p.email === delegate.email);
+    const paymentStatus = payment ? (payment.verified ? "VERIFIED" : payment.status || "PENDING") : "PENDING";
+    
+    return (
+      name.includes(query) ||
+      email.includes(query) ||
+      phone.includes(query) ||
+      college.includes(query) ||
+      refId.includes(query) ||
+      paymentStatus.toLowerCase().includes(query)
+    );
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" style="color:#aaa;text-align:center">No matching delegates found</td></tr>`;
+    return;
+  }
+
+  filtered.forEach(delegate => {
+    const status = delegate.allocation ? '<span class="allocated-badge">Allocated</span>' : '<span class="pending-badge">Pending</span>';
+    const allocation = delegate.allocation ? `${delegate.allocation.committee} - ${delegate.allocation.country}` : 'Not allocated';
+    const prefsText = delegate.preferences.map((p,i) => `${i+1}. ${p.committee}: ${p.countries.join(', ')}`).join('<br>');
+
+    const payment = payments.find(p => p.email === delegate.email);
+    const refId = payment ? payment.referenceId || "-" : "-";
+    const paymentStatus = payment ? (payment.verified ? "VERIFIED" : payment.status || "PENDING") : "PENDING";
+
+    tbody.innerHTML += `<tr>
+      <td>${delegate.name}</td>
+      <td>${delegate.email}</td>
+      <td>${delegate.phone}</td>
+      <td>${delegate.college}</td>
+      <td><strong>${delegate.muns}</strong></td>
+      <td>${status}</td>
+      <td><strong>${allocation}</strong></td>
+      <td>${refId}</td>
+      <td>${paymentStatus}</td>
+    </tr>`;
+  });
+}
+
+
+async function refreshData(){ await loadData(); }
+function exportData(){ alert("Export functionality - Would export current allocations to Excel/CSV"); }
+
+// Auto-refresh every 10 sec
+setInterval(()=>{ if(cachedPassword) loadData(); }, 10000);
+
+</script>
+</body>
+</html>
